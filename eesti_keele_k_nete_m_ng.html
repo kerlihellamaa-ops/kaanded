@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Käänete Meister - 7. klassi eesti keel</title>
+    <!-- Laeme Tailwind CSS-i kiireks ja kaasaegseks kujunduseks -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Laeme Google Fontsi (Fredoka pealkirjadele ja Nunito tekstile) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Laeme Tone.js heliefektide loomiseks ilma väliste failideta -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        /* Kohandatud stiilid mängulise ja sujuva kogemuse loomiseks */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e3a8a 100%);
+            min-height: 100vh;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .game-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Klaasmorfismi stiilis kaardid */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Mängulised 3D-efektiga nupud */
+        .game-btn {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2);
+            position: relative;
+            top: 0;
+        }
+
+        .game-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .game-btn:active:not(:disabled) {
+            top: 4px;
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        /* Animatsioonid õige/vale vastuse jaoks */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes pulseSuccess {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .animate-success {
+            animation: pulseSuccess 0.35s ease-in-out;
+        }
+
+        /* Kerimisriba peitmine spikri modaalis */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-3 sm:p-6">
+
+    <!-- Taustal hõljuvad dekoratiivsed elemendid -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-20">
+        <div class="absolute top-10 left-10 text-6xl text-white font-bold game-font select-none">-sse</div>
+        <div class="absolute top-1/3 right-12 text-5xl text-indigo-200 font-bold game-font select-none">-ga</div>
+        <div class="absolute bottom-20 left-1/4 text-6xl text-blue-200 font-bold game-font select-none">-lt</div>
+        <div class="absolute bottom-12 right-1/4 text-5xl text-purple-200 font-bold game-font select-none">-ks</div>
+        <div class="absolute top-16 right-1/3 text-4xl text-sky-200 font-bold game-font select-none">Kellel?</div>
+    </div>
+
+    <!-- Põhikonteiner -->
+    <main class="w-full max-w-4xl z-10 flex flex-col gap-4">
+        
+        <!-- Ülemine tööriistariba (Pealkiri, Heli, Spikker) -->
+        <header class="glass-panel rounded-2xl px-4 py-3 sm:px-6 sm:py-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <!-- SVG ikoon -->
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-indigo-600 to-blue-500 flex items-center justify-center text-white shadow-md">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-indigo-950 leading-tight">Käänete Meister</h1>
+                    <p class="text-xs sm:text-sm text-indigo-600 font-semibold">7. klassi eesti keele treening</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Spikri nupp -->
+                <button onclick="toggleCheatSheet()" class="game-btn bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold px-3 py-2 sm:px-4 sm:py-2 rounded-xl text-sm flex items-center gap-1.5 cursor-pointer">
+                    <span>📖</span>
+                    <span>Käänete spikker</span>
+                </button>
+                
+                <!-- Heli sisse/välja nupp -->
+                <button id="soundToggleBtn" onclick="toggleSound()" class="game-btn bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold p-2.5 rounded-xl text-sm cursor-pointer" title="Lülita heli sisse/välja">
+                    🔊
+                </button>
+            </div>
+        </header>
+
+        <!-- EKRAAN 1: AVALEHT JA MÄNGUREŽIIMI VALIK -->
+        <section id="startScreen" class="glass-panel rounded-3xl p-6 sm:p-8 animate-pop">
+            <div class="text-center max-w-2xl mx-auto mb-8">
+                <span class="inline-block bg-indigo-100 text-indigo-700 font-bold px-3 py-1 rounded-full text-xs sm:text-sm mb-3">
+                    🇪🇪 14 käänet • Küsimused • Käändelõpud • Laused
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-bold text-slate-800 mb-3">Tere tulemast käänete maailma!</h2>
+                <p class="text-slate-600 text-sm sm:text-base">
+                    Vali allpool mängurežiim, pane oma teadmised proovile ja kogu seeriapunkte. 
+                    Kui jääd hätta, piilu ülevalt nurgast <strong>käänete spikrit</strong>!
+                </p>
+            </div>
+
+            <!-- Režiimide kaardid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <!-- Režiim 1: Sõna lauses -->
+                <button onclick="startGame('sentence')" class="game-btn text-left bg-gradient-to-br from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 border-2 border-indigo-200 p-5 rounded-2xl flex items-start gap-4 cursor-pointer">
+                    <div class="text-3xl sm:text-4xl bg-white p-3 rounded-xl shadow-sm">🔍</div>
+                    <div>
+                        <h3 class="text-lg font-bold text-indigo-950">1. Mis käändes on sõna?</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">Loe lauset, vaata esiletõstetud sõna, esita endale küsimus ja vali õige kääne.</p>
+                    </div>
+                </button>
+
+                <!-- Režiim 2: Küsimused ja käänded -->
+                <button onclick="startGame('question')" class="game-btn text-left bg-gradient-to-br from-emerald-50 to-teal-50 hover:from-emerald-100 hover:to-teal-100 border-2 border-emerald-200 p-5 rounded-2xl flex items-start gap-4 cursor-pointer">
+                    <div class="text-3xl sm:text-4xl bg-white p-3 rounded-xl shadow-sm">❓</div>
+                    <div>
+                        <h3 class="text-lg font-bold text-emerald-950">2. Küsimus ja kääne</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">Ühenda õiged küsimused (nt <em>kellele? milleks?</em>) ja käände nimetused.</p>
+                    </div>
+                </button>
+
+                <!-- Režiim 3: Moodusta vorm (Lünktekst) -->
+                <button onclick="startGame('form')" class="game-btn text-left bg-gradient-to-br from-purple-50 to-fuchsia-50 hover:from-purple-100 hover:to-fuchsia-100 border-2 border-purple-200 p-5 rounded-2xl flex items-start gap-4 cursor-pointer">
+                    <div class="text-3xl sm:text-4xl bg-white p-3 rounded-xl shadow-sm">✍️</div>
+                    <div>
+                        <h3 class="text-lg font-bold text-purple-950">3. Kirjuta õige vorm</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">Pane sulgudes olev sõna lausesse sobivasse käändesse (jälgides astmevaheldust!).</p>
+                    </div>
+                </button>
+
+                <!-- Režiim 4: Segamini väljakutse -->
+                <button onclick="startGame('mixed')" class="game-btn text-left bg-gradient-to-br from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 border-2 border-amber-300 p-5 rounded-2xl flex items-start gap-4 cursor-pointer">
+                    <div class="text-3xl sm:text-4xl bg-white p-3 rounded-xl shadow-sm">🏆</div>
+                    <div>
+                        <h3 class="text-lg font-bold text-amber-950">4. Suur segaväljakutse</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">Kõik ülesandetüübid läbisegi! Tõeline proovikivi 7. klassi meistritele.</p>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Küsimuste arvu valik -->
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2 border-t border-slate-200">
+                <span class="text-sm font-bold text-slate-600">Vooru pikkus:</span>
+                <div class="flex gap-2" id="lengthSelector">
+                    <button onclick="setRoundLength(8)" data-len="8" class="len-btn px-3 py-1.5 rounded-lg text-sm font-bold bg-indigo-600 text-white cursor-pointer">8 küsimust</button>
+                    <button onclick="setRoundLength(12)" data-len="12" class="len-btn px-3 py-1.5 rounded-lg text-sm font-bold bg-slate-200 text-slate-700 hover:bg-slate-300 cursor-pointer">12 küsimust</button>
+                    <button onclick="setRoundLength(15)" data-len="15" class="len-btn px-3 py-1.5 rounded-lg text-sm font-bold bg-slate-200 text-slate-700 hover:bg-slate-300 cursor-pointer">15 küsimust</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- EKRAAN 2: AKTIIVNE MÄNGUVÄLI -->
+        <section id="gameScreen" class="hidden glass-panel rounded-3xl p-5 sm:p-8 flex flex-col gap-5">
+            
+            <!-- Mängu olekuriba (Progress, Punktid, Seeria, Elud) -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-100 p-3 sm:p-4 rounded-2xl border border-slate-200">
+                <button onclick="returnToMenu()" class="text-xs sm:text-sm font-bold text-slate-500 hover:text-indigo-600 flex items-center gap-1 cursor-pointer">
+                    ← Menüüsse
+                </button>
+
+                <!-- Progressiriba -->
+                <div class="flex-1 min-w-[140px] max-w-xs mx-2">
+                    <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                        <span id="questionCounter">Küsimus 1 / 8</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-300 rounded-full overflow-hidden">
+                        <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-blue-500 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Skoor ja seeria -->
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <div class="bg-white px-3 py-1 rounded-xl shadow-sm border border-slate-200 flex items-center gap-1.5" title="Õigete vastuste seeria">
+                        <span>🔥</span>
+                        <span id="streakDisplay" class="font-extrabold text-orange-600 text-sm sm:text-base">0</span>
+                    </div>
+                    <div class="bg-white px-3 py-1 rounded-xl shadow-sm border border-slate-200 flex items-center gap-1.5" title="Punktid">
+                        <span>⭐</span>
+                        <span id="scoreDisplay" class="font-extrabold text-indigo-700 text-sm sm:text-base">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ülesande kaart -->
+            <div id="questionCard" class="bg-white border-2 border-indigo-100 rounded-2xl p-5 sm:p-7 text-center shadow-sm">
+                <span id="taskBadge" class="inline-block bg-indigo-100 text-indigo-800 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-3">
+                    Ülesande tüüp
+                </span>
+                
+                <p id="taskInstruction" class="text-slate-500 text-sm sm:text-base font-semibold mb-3">
+                    Juhis ilmub siia
+                </p>
+
+                <!-- Peamine küsimuse/lause ala -->
+                <div id="questionContent" class="text-xl sm:text-3xl font-bold text-slate-800 leading-relaxed my-2">
+                    <!-- Dünaamiline sisu -->
+                </div>
+
+                <!-- Vihje nupp ja vihje tekst -->
+                <div class="mt-4">
+                    <button id="hintBtn" onclick="showHint()" class="text-xs sm:text-sm font-bold text-indigo-600 hover:text-indigo-800 underline decoration-dotted cursor-pointer">
+                        💡 Vajan väikest vihjet (-5 punkti)
+                    </button>
+                    <p id="hintText" class="hidden mt-2 text-sm font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 inline-block">
+                        <!-- Vihje sisu -->
+                    </p>
+                </div>
+            </div>
+
+            <!-- Vastusevariandid (Valikvastustega režiimid) -->
+            <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Nupud genereeritakse JS-iga -->
+            </div>
+
+            <!-- Tekstisisestuse ala (3. režiimi jaoks) -->
+            <div id="inputContainer" class="hidden flex-col items-center gap-3 max-w-md mx-auto w-full">
+                <div class="w-full flex gap-2">
+                    <input type="text" id="wordInput" autocomplete="off" placeholder="Kirjuta sõna õiges käändes..." 
+                        class="w-full px-4 py-3.5 rounded-xl border-2 border-indigo-300 focus:border-indigo-600 focus:outline-none text-lg font-bold text-center text-slate-800 shadow-inner">
+                </div>
+                <button id="submitInputBtn" onclick="checkTextInput()" class="game-btn w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3.5 px-6 rounded-xl text-base sm:text-lg cursor-pointer">
+                    Kontrolli vastust ✓
+                </button>
+            </div>
+
+            <!-- Tagasiside riba pärast vastamist -->
+            <div id="feedbackBox" class="hidden rounded-2xl p-4 sm:p-5 border-2 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop">
+                <div class="flex items-start gap-3 text-left">
+                    <div id="feedbackIcon" class="text-3xl mt-0.5">✅</div>
+                    <div>
+                        <h4 id="feedbackTitle" class="font-extrabold text-base sm:text-lg">Õige vastus!</h4>
+                        <p id="feedbackExplanation" class="text-xs sm:text-sm mt-0.5 opacity-90">Selgitus...</p>
+                    </div>
+                </div>
+                <button id="nextQuestionBtn" onclick="nextQuestion()" class="game-btn shrink-0 w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-white font-bold px-6 py-3 rounded-xl text-sm sm:text-base cursor-pointer">
+                    Järgmine küsimus →
+                </button>
+            </div>
+
+        </section>
+
+        <!-- EKRAAN 3: TULEMUSTE EKRAAN -->
+        <section id="resultScreen" class="hidden glass-panel rounded-3xl p-6 sm:p-10 text-center animate-pop">
+            <div id="resultTrophy" class="text-6xl sm:text-7xl mb-3">🏆</div>
+            <h2 id="resultHeading" class="text-2xl sm:text-4xl font-bold text-slate-800 mb-2">Suurepärane töö!</h2>
+            <p id="resultSubheading" class="text-slate-600 text-sm sm:text-base mb-6">Oled vooru edukalt läbinud.</p>
+
+            <!-- Statistika kastid -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-lg mx-auto mb-8">
+                <div class="bg-indigo-50 border border-indigo-200 p-3 sm:p-4 rounded-2xl">
+                    <div class="text-xs font-bold text-indigo-600 uppercase">Punktid</div>
+                    <div id="finalScore" class="text-2xl sm:text-3xl font-extrabold text-indigo-950 mt-1">0</div>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 p-3 sm:p-4 rounded-2xl">
+                    <div class="text-xs font-bold text-emerald-600 uppercase">Täpsus</div>
+                    <div id="finalAccuracy" class="text-2xl sm:text-3xl font-extrabold text-emerald-950 mt-1">0%</div>
+                </div>
+                <div class="bg-orange-50 border border-orange-200 p-3 sm:p-4 rounded-2xl">
+                    <div class="text-xs font-bold text-orange-600 uppercase">Parim seeria</div>
+                    <div id="finalBestStreak" class="text-2xl sm:text-3xl font-extrabold text-orange-950 mt-1">0</div>
+                </div>
+            </div>
+
+            <!-- Kokkuvõte harjutamist vajavatest käänetest -->
+            <div id="reviewSection" class="hidden max-w-xl mx-auto mb-8 text-left bg-rose-50 border border-rose-200 rounded-2xl p-4 sm:p-5">
+                <h3 class="font-bold text-rose-900 text-sm sm:text-base mb-2 flex items-center gap-2">
+                    <span>📌</span> Need käänded tasub veel üle vaadata:
+                </h3>
+                <ul id="mistakesList" class="text-xs sm:text-sm text-rose-800 space-y-1.5 list-disc list-inside">
+                    <!-- Vead lisatakse siia -->
+                </ul>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="restartSameMode()" class="game-btn bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-6 py-3.5 rounded-xl text-base cursor-pointer">
+                    🔄 Mängi uuesti
+                </button>
+                <button onclick="returnToMenu()" class="game-btn bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-6 py-3.5 rounded-xl text-base cursor-pointer">
+                    🏠 Vali muu režiim
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAALAKEN: KÄÄNETE SPIKKER (14 käänet) -->
+    <div id="cheatSheetModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-pop">
+            <div class="bg-indigo-600 text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h3 class="text-xl font-bold">📖 Eesti keele 14 käänet</h3>
+                    <p class="text-xs text-indigo-200">Kasuta spikrit, kui jääd mõne käände või küsimusega hätta!</p>
+                </div>
+                <button onclick="toggleCheatSheet()" class="bg-white/20 hover:bg-white/30 text-white font-bold w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-6 overflow-y-auto custom-scrollbar">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 border-b-2 border-slate-200">
+                                <th class="p-2.5 rounded-tl-lg">#</th>
+                                <th class="p-2.5">Kääne</th>
+                                <th class="p-2.5">Küsimused</th>
+                                <th class="p-2.5">Lõpp</th>
+                                <th class="p-2.5 rounded-tr-lg">Näide (<em>raamat</em>)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cheatSheetTableBody" class="divide-y divide-slate-200">
+                            <!-- Täidetakse automaatselt JS andmebaasist -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 px-6 py-3 border-t border-slate-200 flex justify-between items-center">
+                <span class="text-xs text-slate-500 font-semibold">Vihje: 11 viimast käänet moodustatakse omastava käände põhjal!</span>
+                <button onclick="toggleCheatSheet()" class="game-btn bg-indigo-600 text-white font-bold px-5 py-2 rounded-xl text-sm cursor-pointer">
+                    Selge, tagasi mängu!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. ANDMEBAAS: EESTI KEELE 14 KÄÄNET JA HARJUTUSLAUSED (7. KLASSI TASE)
+           ========================================================================== */
+        const CASES_DATA = [
+            { id: 1, name: "Nimetav", questions: "kes? mis?", ending: "-", example: "raamat" },
+            { id: 2, name: "Omastav", questions: "kelle? mille?", ending: "-", example: "raamatu" },
+            { id: 3, name: "Osastav", questions: "keda? mida?", ending: "-t, -d, -da, -a, -e, -i, -u", example: "raamatut" },
+            { id: 4, name: "Sisseütlev", questions: "kellesse? millesse? kuhu?", ending: "-sse (või lühike)", example: "raamatusse" },
+            { id: 5, name: "Seesütlev", questions: "kelles? milles? kus?", ending: "-s", example: "raamatus" },
+            { id: 6, name: "Seestütlev", questions: "kellest? millest? kust?", ending: "-st", example: "raamatust" },
+            { id: 7, name: "Alaleütlev", questions: "kellele? millele? kuhu?", ending: "-le", example: "raamatule" },
+            { id: 8, name: "Alalütlev", questions: "kellel? millel? kus?", ending: "-l", example: "raamatul" },
+            { id: 9, name: "Alaltütlev", questions: "kellelt? millelt? kust?", ending: "-lt", example: "raamatult" },
+            { id: 10, name: "Saav", questions: "kelleks? milleks?", ending: "-ks", example: "raamatuks" },
+            { id: 11, name: "Rajav", questions: "kelleni? milleni?", ending: "-ni", example: "raamatuni" },
+            { id: 12, name: "Olev", questions: "kellena? millena?", ending: "-na", example: "raamatuna" },
+            { id: 13, name: "Ilmaütlev", questions: "kelleta? milleta?", ending: "-ta", example: "raamatuta" },
+            { id: 14, name: "Kaasaütlev", questions: "kellega? millega?", ending: "-ga", example: "raamatuga" }
+        ];
+
+        // Lauseülesanded (1. ja 3. režiimi jaoks)
+        // base: algvorm, target: õige vorm lauses, caseName: käände nimi, question: täpne küsimus lauses
+        const SENTENCE_TASKS = [
+            {
+                before: "Uus ",
+                target: "jalgratas",
+                after: " seisis koolimaja ees.",
+                base: "jalgratas",
+                caseName: "Nimetav",
+                question: "mis?",
+                explanation: "Sõna 'jalgratas' vastab küsimusele 'mis?' ja on lauses aluseks (nimetav kääne)."
+            },
+            {
+                before: "Ma ei leidnud oma ",
+                target: "vihikut",
+                after: " koolikotist üles.",
+                base: "vihik",
+                caseName: "Osastav",
+                question: "mida?",
+                explanation: "Eitavas lauses on sihitis sageli osastavas käändes: ei leidnud mida? -> vihikut."
+            },
+            {
+                before: "Õpetaja kiitis ",
+                target: "tublit",
+                after: " õpilast hea esitluse eest.",
+                base: "tubli",
+                caseName: "Osastav",
+                question: "keda?",
+                explanation: "Küsimus on 'keda?' (kiitis keda? -> tublit). Lõpus on osastava tunnus -t."
+            },
+            {
+                before: "Panin soojad kindad ",
+                target: "taskusse",
+                after: ", et käed ei külmetaks.",
+                base: "tasku",
+                caseName: "Sisseütlev",
+                question: "millesse? kuhu?",
+                explanation: "Lõpp -sse näitab sisseütlevat käänet (kuhu? millesse? -> taskusse)."
+            },
+            {
+                before: "Suvel matkasime perega ",
+                target: "rabas",
+                after: " mööda laudteed.",
+                base: "raba",
+                caseName: "Seesütlev",
+                question: "milles? kus?",
+                explanation: "Lõpp -s tähistab seesütlevat käänet (kus? milles? -> rabas)."
+            },
+            {
+                before: "Võtsin riiulilt ",
+                target: "raamatust",
+                after: " välja vana järjehoidja.",
+                base: "raamat",
+                caseName: "Seestütlev",
+                question: "millest? kust?",
+                explanation: "Lõpp -st näitab seestütlevat käänet (millest? kust? -> raamatust)."
+            },
+            {
+                before: "Saatsin ",
+                target: "sõbrale",
+                after: " sünnipäevaks naljaka sõnumi.",
+                base: "sõber",
+                caseName: "Alaleütlev",
+                question: "kellele?",
+                explanation: "Lõpp -le on alaleütleva käände tunnus (kellele? -> sõbrale)."
+            },
+            {
+                before: "Meie ",
+                target: "kassil",
+                after: " on väga pehme ja kohev kasukas.",
+                base: "kass",
+                caseName: "Alalütlev",
+                question: "kellel?",
+                explanation: "Lõpp -l näitab alalütlevat käänet (kellel? -> kassil)."
+            },
+            {
+                before: "Küsisin ",
+                target: "treenerilt",
+                after: ", mis kell võistlused algavad.",
+                base: "treener",
+                caseName: "Alaltütlev",
+                question: "kellelt?",
+                explanation: "Lõpp -lt on alaltütleva käände tunnus (kellelt? -> treenerilt)."
+            },
+            {
+                before: "Pärast põhikooli tahab Mart saada ",
+                target: "arhitektiks",
+                after: ".",
+                base: "arhitekt",
+                caseName: "Saav",
+                question: "kelleks?",
+                explanation: "Lõpp -ks tähistab saavat käänet (kelleks? milleks? -> arhitektiks)."
+            },
+            {
+                before: "Jooksime võidu kuni suure ",
+                target: "kivini",
+                after: ".",
+                base: "kivi",
+                caseName: "Rajav",
+                question: "milleni?",
+                explanation: "Lõpp -ni näitab rajavat käänet ehk piiri (milleni? -> kivini)."
+            },
+            {
+                before: "Tädi töötab juba kümme aastat ",
+                target: "giidina",
+                after: ".",
+                base: "giid",
+                caseName: "Olev",
+                question: "kellena?",
+                explanation: "Lõpp -na tähistab olevat käänet (kellena? millena? -> giidina)."
+            },
+            {
+                before: "Ära mine talvel ",
+                target: "mütsita",
+                after: " õue!",
+                base: "müts",
+                caseName: "Ilmaütlev",
+                question: "milleta?",
+                explanation: "Lõpp -ta näitab ilmaütlevat käänet (milleta? -> mütsita)."
+            },
+            {
+                before: "Sõitsime klassiga ",
+                target: "rongiga",
+                after: " Tartusse ekskursioonile.",
+                base: "rong",
+                caseName: "Kaasaütlev",
+                question: "millega?",
+                explanation: "Lõpp -ga tähistab kaasaütlevat käänet (millega? -> rongiga)."
+            },
+            {
+                before: "Vaatasin ",
+                target: "aknast",
+                after: " välja, kuidas esimesed lumehelbed langesid.",
+                base: "aken",
+                caseName: "Seestütlev",
+                question: "millest? kust?",
+                explanation: "Sõna 'aken' omastav on 'akna', millele lisandub seestütleva lõpp -st (aknast)."
+            },
+            {
+                before: "Koer jooksis rõõmsalt ",
+                target: "peremehele",
+                after: " vastu.",
+                base: "peremees",
+                caseName: "Alaleütlev",
+                question: "kellele?",
+                explanation: "Sõna 'peremees' omastav on 'peremehe', millele lisandub alaleütleva lõpp -le."
+            },
+            {
+                before: "Laual oli ",
+                target: "tüdruku",
+                after: " joonistusplokk.",
+                base: "tüdruk",
+                caseName: "Omastav",
+                question: "kelle?",
+                explanation: "Küsimus on 'kelle?' (kelle joonistusplokk? -> tüdruku). Omastaval käändel lõpp puudub."
+            },
+            {
+                before: "Jõudsime pimedas metsas väikese ",
+                target: "ojani",
+                after: ".",
+                base: "oja",
+                caseName: "Rajav",
+                question: "milleni?",
+                explanation: "Lõpp -ni näitab rajavat käänet (milleni? -> ojani)."
+            },
+            {
+                before: "Lapsed ehitasid rannaliivast uhke ",
+                target: "lossi",
+                after: ".",
+                base: "loss",
+                caseName: "Omastav",
+                question: "mille?",
+                explanation: "Täissihitis jaatavas lauses: ehitasid mille? -> lossi (omastav kääne)."
+            },
+            {
+                before: "Vanaisa rääkis meile põnevaid lugusid oma ",
+                target: "lapsepõlvest",
+                after: ".",
+                base: "lapsepõlv",
+                caseName: "Seestütlev",
+                question: "millest?",
+                explanation: "Küsimus 'millest?' ja lõpp -st viitavad seestütlevale käändele."
+            }
+        ];
+
+        /* ==========================================================================
+           2. MÄNGU OLEK JA HELIEFKTID (TONE.JS)
+           ========================================================================== */
+        let gameState = {
+            mode: 'sentence', // 'sentence', 'question', 'form', 'mixed'
+            roundLength: 8,
+            currentQuestionIndex: 0,
+            questions: [],
+            score: 0,
+            streak: 0,
+            bestStreak: 0,
+            correctCount: 0,
+            hintUsed: false,
+            answered: false,
+            mistakes: [],
+            soundEnabled: true
+        };
+
+        // Tone.js süntesaator heliefektide jaoks
+        let synth = null;
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function playSound(type) {
+            if (!gameState.soundEnabled) return;
+            try {
+                initAudio();
+                if (Tone.context.state !== 'running') {
+                    Tone.context.resume();
+                }
+                const now = Tone.now();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "16n", now);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(["F3", "E3"], "8n", now);
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.2);
+                    synth.triggerAttackRelease("C6", "8n", now + 0.3);
+                }
+            } catch (e) {
+                console.warn("Heli esitamine ebaõnnestus:", e);
+            }
+        }
+
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            const btn = document.getElementById('soundToggleBtn');
+            btn.textContent = gameState.soundEnabled ? '🔊' : '🔇';
+        }
+
+        /* ==========================================================================
+           3. ABIFUNKTSIOONID (SEGAMINE, SPIKKER, VOORU PIKKUS)
+           ========================================================================== */
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Täidame spikri tabeli lehe laadimisel
+        function populateCheatSheet() {
+            const tbody = document.getElementById('cheatSheetTableBody');
+            tbody.innerHTML = CASES_DATA.map(c => `
+                <tr class="hover:bg-indigo-50/60 transition-colors">
+                    <td class="p-2.5 font-bold text-slate-400">${c.id}.</td>
+                    <td class="p-2.5 font-extrabold text-indigo-900">${c.name}</td>
+                    <td class="p-2.5 text-slate-700 font-semibold">${c.questions}</td>
+                    <td class="p-2.5 font-mono text-xs text-purple-700 font-bold">${c.ending}</td>
+                    <td class="p-2.5 text-slate-600 italic">${c.example}</td>
+                </tr>
+            `).join('');
+        }
+
+        function toggleCheatSheet() {
+            const modal = document.getElementById('cheatSheetModal');
+            modal.classList.toggle('hidden');
+        }
+
+        function setRoundLength(len) {
+            gameState.roundLength = len;
+            document.querySelectorAll('.len-btn').forEach(btn => {
+                if (parseInt(btn.dataset.len) === len) {
+                    btn.className = "len-btn px-3 py-1.5 rounded-lg text-sm font-bold bg-indigo-600 text-white cursor-pointer";
+                } else {
+                    btn.className = "len-btn px-3 py-1.5 rounded-lg text-sm font-bold bg-slate-200 text-slate-700 hover:bg-slate-300 cursor-pointer";
+                }
+            });
+        }
+
+        /* ==========================================================================
+           4. KÜSIMUSTE GENEREERIMINE JA MÄNGU KÄIVITAMINE
+           ========================================================================== */
+        function generateQuestions(mode, count) {
+            const generated = [];
+            const shuffledSentences = shuffleArray(SENTENCE_TASKS);
+            const shuffledCases = shuffleArray(CASES_DATA);
+
+            for (let i = 0; i < count; i++) {
+                let currentType = mode;
+                if (mode === 'mixed') {
+                    const types = ['sentence', 'question', 'form'];
+                    currentType = types[i % types.length];
+                }
+
+                if (currentType === 'sentence') {
+                    const task = shuffledSentences[i % shuffledSentences.length];
+                    // Valime 3 vale käänet + 1 õige
+                    const wrongCases = shuffleArray(CASES_DATA.filter(c => c.name !== task.caseName))
+                        .slice(0, 3)
+                        .map(c => c.name);
+                    const options = shuffleArray([task.caseName, ...wrongCases]);
+
+                    generated.push({
+                        type: 'sentence',
+                        badge: '🔍 Määra kääne',
+                        instruction: 'Mis käändes on esiletõstetud sõna?',
+                        sentence: task,
+                        correctAnswer: task.caseName,
+                        options: options,
+                        hint: `Esita lauses sõna kohta küsimus: "${task.question}"`,
+                        explanation: task.explanation
+                    });
+                } else if (currentType === 'question') {
+                    const caseObj = shuffledCases[i % shuffledCases.length];
+                    // Vaheldame: kas küsime küsimuste järgi käänet või käände järgi küsimusi
+                    const askCaseName = i % 2 === 0;
+
+                    if (askCaseName) {
+                        const wrongOptions = shuffleArray(CASES_DATA.filter(c => c.id !== caseObj.id))
+                            .slice(0, 3)
+                            .map(c => c.name);
+                        generated.push({
+                            type: 'question',
+                            badge: '❓ Küsimus → Kääne',
+                            instruction: 'Millisele käändele vastavad need küsimused?',
+                            promptText: caseObj.questions,
+                            correctAnswer: caseObj.name,
+                            options: shuffleArray([caseObj.name, ...wrongOptions]),
+                            hint: `Selle käände näide sõnast "raamat" on: ${caseObj.example} (lõpp: ${caseObj.ending})`,
+                            explanation: `Küsimused "${caseObj.questions}" kuuluvad käändele ${caseObj.name.toLowerCase()} (nt ${caseObj.example}).`
+                        });
+                    } else {
+                        const wrongOptions = shuffleArray(CASES_DATA.filter(c => c.id !== caseObj.id))
+                            .slice(0, 3)
+                            .map(c => c.questions);
+                        generated.push({
+                            type: 'question',
+                            badge: '❓ Kääne → Küsimus',
+                            instruction: 'Millised on selle käände küsimused?',
+                            promptText: `${caseObj.name} kääne`,
+                            correctAnswer: caseObj.questions,
+                            options: shuffleArray([caseObj.questions, ...wrongOptions]),
+                            hint: `Mõtle, mis lõpp on sõnal "${caseObj.example}"!`,
+                            explanation: `${caseObj.name} kääne vastab küsimustele: ${caseObj.questions}.`
+                        });
+                    }
+                } else if (currentType === 'form') {
+                    const task = shuffledSentences[i % shuffledSentences.length];
+                    generated.push({
+                        type: 'form',
+                        badge: '✍️ Moodusta sõnavorm',
+                        instruction: `Pane sulgudes olev sõna sobivasse käändesse (${task.caseName.toLowerCase()} kääne):`,
+                        sentence: task,
+                        correctAnswer: task.target,
+                        hint: `Küsimus on "${task.question}" ja vajalik on ${task.caseName.toLowerCase()} kääne.`,
+                        explanation: `Õige vorm on "${task.target}" (${task.caseName.toLowerCase()} kääne, küsimus: ${task.question}).`
+                    });
+                }
+            }
+            return shuffleArray(generated);
+        }
+
+        function startGame(mode) {
+            initAudio();
+            gameState = {
+                ...gameState,
+                mode: mode,
+                currentQuestionIndex: 0,
+                questions: generateQuestions(mode, gameState.roundLength),
+                score: 0,
+                streak: 0,
+                bestStreak: 0,
+                correctCount: 0,
+                hintUsed: false,
+                answered: false,
+                mistakes: []
+            };
+
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+
+            updateScoreUI();
+            renderQuestion();
+        }
+
+        function restartSameMode() {
+            startGame(gameState.mode);
+        }
+
+        function returnToMenu() {
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        }
+
+        /* ==========================================================================
+           5. KÜSIMUSE KUVAMINE JA VASTUSTE KONTROLLIMINE
+           ========================================================================== */
+        function renderQuestion() {
+            const q = gameState.questions[gameState.currentQuestionIndex];
+            const total = gameState.questions.length;
+            const currentNum = gameState.currentQuestionIndex + 1;
+
+            gameState.answered = false;
+            gameState.hintUsed = false;
+
+            // Uuenda progressiriba
+            document.getElementById('questionCounter').textContent = `Küsimus ${currentNum} / ${total}`;
+            const percent = Math.round(((currentNum - 1) / total) * 100);
+            document.getElementById('progressPercent').textContent = `${percent}%`;
+            document.getElementById('progressBar').style.width = `${percent}%`;
+
+            // Lähtesta vihje ja tagasiside
+            document.getElementById('hintBtn').classList.remove('hidden');
+            document.getElementById('hintText').classList.add('hidden');
+            document.getElementById('hintText').textContent = q.hint;
+            document.getElementById('feedbackBox').classList.add('hidden');
+
+            // Määra pealkirjad
+            document.getElementById('taskBadge').textContent = q.badge;
+            document.getElementById('taskInstruction').textContent = q.instruction;
+
+            const contentDiv = document.getElementById('questionContent');
+            const optionsContainer = document.getElementById('optionsContainer');
+            const inputContainer = document.getElementById('inputContainer');
+
+            // Animatsioon kaardile
+            const card = document.getElementById('questionCard');
+            card.classList.remove('animate-pop');
+            void card.offsetWidth; // sunni reflow
+            card.classList.add('animate-pop');
+
+            if (q.type === 'sentence') {
+                contentDiv.innerHTML = `
+                    <span>${q.sentence.before}</span><span class="bg-amber-200 text-indigo-950 px-2.5 py-0.5 rounded-xl border-b-4 border-amber-400 mx-0.5">${q.sentence.target}</span><span>${q.sentence.after}</span>
+                `;
+                inputContainer.classList.add('hidden');
+                optionsContainer.classList.remove('hidden');
+                renderOptionButtons(q.options);
+            } else if (q.type === 'question') {
+                contentDiv.innerHTML = `
+                    <span class="inline-block bg-indigo-50 text-indigo-900 border-2 border-indigo-200 px-5 py-2.5 rounded-2xl">${q.promptText}</span>
+                `;
+                inputContainer.classList.add('hidden');
+                optionsContainer.classList.remove('hidden');
+                renderOptionButtons(q.options);
+            } else if (q.type === 'form') {
+                contentDiv.innerHTML = `
+                    <span>${q.sentence.before}</span><span id="blankSlot" class="inline-block bg-purple-100 text-purple-900 px-3 py-0.5 rounded-xl border-2 border-dashed border-purple-400 mx-1">[ ${q.sentence.base} ]</span><span>${q.sentence.after}</span>
+                `;
+                optionsContainer.classList.add('hidden');
+                inputContainer.classList.remove('hidden');
+                inputContainer.classList.add('flex');
+
+                const wordInput = document.getElementById('wordInput');
+                wordInput.value = '';
+                wordInput.disabled = false;
+                wordInput.className = "w-full px-4 py-3.5 rounded-xl border-2 border-indigo-300 focus:border-indigo-600 focus:outline-none text-lg font-bold text-center text-slate-800 shadow-inner";
+                document.getElementById('submitInputBtn').disabled = false;
+                setTimeout(() => wordInput.focus(), 100);
+            }
+        }
+
+        function renderOptionButtons(options) {
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn game-btn bg-white hover:bg-indigo-50 border-2 border-slate-200 hover:border-indigo-400 text-slate-800 font-bold py-4 px-5 rounded-2xl text-base sm:text-lg cursor-pointer transition-colors";
+                btn.textContent = opt;
+                btn.onclick = () => handleOptionSelect(btn, opt);
+                container.appendChild(btn);
+            });
+        }
+
+        function showHint() {
+            if (gameState.hintUsed || gameState.answered) return;
+            gameState.hintUsed = true;
+            gameState.score = Math.max(0, gameState.score - 5);
+            updateScoreUI();
+
+            document.getElementById('hintBtn').classList.add('hidden');
+            document.getElementById('hintText').classList.remove('hidden');
+        }
+
+        function handleOptionSelect(clickedBtn, selectedValue) {
+            if (gameState.answered) return;
+            gameState.answered = true;
+
+            const q = gameState.questions[gameState.currentQuestionIndex];
+            const isCorrect = selectedValue === q.correctAnswer;
+
+            // Keela kõik nupud ja värvi õige/vale
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(btn => {
+                btn.disabled = true;
+                if (btn.textContent === q.correctAnswer) {
+                    btn.className = "option-btn bg-emerald-500 border-2 border-emerald-600 text-white font-extrabold py-4 px-5 rounded-2xl text-base sm:text-lg shadow-md";
+                } else if (btn === clickedBtn && !isCorrect) {
+                    btn.className = "option-btn bg-rose-500 border-2 border-rose-600 text-white font-extrabold py-4 px-5 rounded-2xl text-base sm:text-lg animate-shake";
+                } else {
+                    btn.className = "option-btn bg-slate-100 border-2 border-slate-200 text-slate-400 font-bold py-4 px-5 rounded-2xl text-base sm:text-lg opacity-60";
+                }
+            });
+
+            processAnswerResult(isCorrect, q);
+        }
+
+        function checkTextInput() {
+            if (gameState.answered) return;
+            const inputEl = document.getElementById('wordInput');
+            const userVal = inputEl.value.trim().toLowerCase();
+
+            if (!userVal) {
+                inputEl.classList.add('animate-shake', 'border-rose-400');
+                setTimeout(() => inputEl.classList.remove('animate-shake', 'border-rose-400'), 400);
+                return;
+            }
+
+            gameState.answered = true;
+            inputEl.disabled = true;
+            document.getElementById('submitInputBtn').disabled = true;
+
+            const q = gameState.questions[gameState.currentQuestionIndex];
+            const isCorrect = userVal === q.correctAnswer.toLowerCase();
+
+            const blankSlot = document.getElementById('blankSlot');
+            if (isCorrect) {
+                inputEl.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+                blankSlot.className = "inline-block bg-emerald-200 text-emerald-950 px-3 py-0.5 rounded-xl border-2 border-emerald-500 mx-1 animate-success";
+                blankSlot.textContent = q.correctAnswer;
+            } else {
+                inputEl.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-800', 'animate-shake');
+                blankSlot.className = "inline-block bg-rose-200 text-rose-950 px-3 py-0.5 rounded-xl border-2 border-rose-500 mx-1";
+                blankSlot.textContent = q.correctAnswer;
+            }
+
+            processAnswerResult(isCorrect, q);
+        }
+
+        // Enter-klahvi tugi tekstisisestusele
+        document.getElementById('wordInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                checkTextInput();
+            }
+        });
+
+        function processAnswerResult(isCorrect, questionObj) {
+            const feedbackBox = document.getElementById('feedbackBox');
+            const feedbackIcon = document.getElementById('feedbackIcon');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackExplanation = document.getElementById('feedbackExplanation');
+
+            if (isCorrect) {
+                playSound('correct');
+                gameState.correctCount++;
+                gameState.streak++;
+                if (gameState.streak > gameState.bestStreak) {
+                    gameState.bestStreak = gameState.streak;
+                }
+                // Punktid + seeriaboonus
+                const streakBonus = Math.min(gameState.streak * 2, 10);
+                gameState.score += (10 + streakBonus);
+
+                feedbackBox.className = "rounded-2xl p-4 sm:p-5 border-2 border-emerald-300 bg-emerald-50 text-emerald-950 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop";
+                feedbackIcon.textContent = "🎉";
+                feedbackTitle.textContent = gameState.streak >= 3 ? `Suurepärane! (${gameState.streak} järjest!)` : "Õige vastus!";
+            } else {
+                playSound('wrong');
+                gameState.streak = 0;
+
+                // Salvesta viga lõpukokkuvõtte jaoks
+                const caseLabel = questionObj.sentence ? questionObj.sentence.caseName : questionObj.correctAnswer;
+                if (!gameState.mistakes.includes(caseLabel)) {
+                    gameState.mistakes.push(caseLabel);
+                }
+
+                feedbackBox.className = "rounded-2xl p-4 sm:p-5 border-2 border-rose-300 bg-rose-50 text-rose-950 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop";
+                feedbackIcon.textContent = "💡";
+                feedbackTitle.textContent = `Seekord läks veidi viltu! Õige vastus: ${questionObj.correctAnswer}`;
+            }
+
+            feedbackExplanation.textContent = questionObj.explanation;
+            feedbackBox.classList.remove('hidden');
+            updateScoreUI();
+
+            // Muuda nupu teksti viimase küsimuse puhul
+            const nextBtn = document.getElementById('nextQuestionBtn');
+            if (gameState.currentQuestionIndex === gameState.questions.length - 1) {
+                nextBtn.textContent = "Vaata tulemusi 🏆";
+            } else {
+                nextBtn.textContent = "Järgmine küsimus →";
+            }
+        }
+
+        function updateScoreUI() {
+            document.getElementById('scoreDisplay').textContent = gameState.score;
+            document.getElementById('streakDisplay').textContent = gameState.streak;
+        }
+
+        function nextQuestion() {
+            gameState.currentQuestionIndex++;
+            if (gameState.currentQuestionIndex < gameState.questions.length) {
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        /* ==========================================================================
+           6. LÕPUTULEMUSTE KUVAMINE
+           ========================================================================== */
+        function showResults() {
+            playSound('win');
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+
+            const total = gameState.questions.length;
+            const accuracy = Math.round((gameState.correctCount / total) * 100);
+
+            document.getElementById('finalScore').textContent = gameState.score;
+            document.getElementById('finalAccuracy').textContent = `${accuracy}%`;
+            document.getElementById('finalBestStreak').textContent = gameState.bestStreak;
+
+            const trophy = document.getElementById('resultTrophy');
+            const heading = document.getElementById('resultHeading');
+            const subheading = document.getElementById('resultSubheading');
+
+            if (accuracy === 100) {
+                trophy.textContent = "👑";
+                heading.textContent = "Täiuslik käänete meister!";
+                subheading.textContent = `Vastasid õigesti kõigile ${total} küsimusele!`;
+            } else if (accuracy >= 75) {
+                trophy.textContent = "🏆";
+                heading.textContent = "Väga tubli tulemus!";
+                subheading.textContent = `Said pihta ${gameState.correctCount} küsimusele ${total}-st.`;
+            } else if (accuracy >= 50) {
+                trophy.textContent = "👍";
+                heading.textContent = "Hea algus!";
+                subheading.textContent = `Vastasid õigesti ${gameState.correctCount}/${total}. Harjutamine teeb meistriks!`;
+            } else {
+                trophy.textContent = "📚";
+                heading.textContent = "Vajab veel veidi harjutamist!";
+                subheading.textContent = "Piilu julgelt käänete spikrit ja proovi uuesti.";
+            }
+
+            // Näita vigade kokkuvõtet, kui neid oli
+            const reviewSection = document.getElementById('reviewSection');
+            const mistakesList = document.getElementById('mistakesList');
+            if (gameState.mistakes.length > 0) {
+                reviewSection.classList.remove('hidden');
+                mistakesList.innerHTML = gameState.mistakes.map(m => {
+                    const found = CASES_DATA.find(c => c.name.toLowerCase() === m.toLowerCase());
+                    if (found) {
+                        return `<li><strong>${found.name} kääne</strong> (${found.questions}) – lõpp: <code>${found.ending}</code></li>`;
+                    }
+                    return `<li><strong>${m}</strong></li>`;
+                }).join('');
+            } else {
+                reviewSection.classList.add('hidden');
+            }
+        }
+
+        // Käivita spikri tabeli täitmine lehe laadimisel
+        window.onload = function() {
+            populateCheatSheet();
+        };
+    </script>
+</body>
+</html>
